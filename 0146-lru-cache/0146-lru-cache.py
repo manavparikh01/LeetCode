@@ -1,53 +1,58 @@
-class Node:
-
-    def __init__(self, key, val):
+class ListNode:
+    def __init__(self, key: int, val: int):
         self.key = key
         self.val = val
-        self.next = self.prev = None
+        self.next = None
+        self.prev = None
 
 class LRUCache:
 
     def __init__(self, capacity: int):
-        self.cap = capacity
+        self.capacity = capacity
+        self.lnode = ListNode(0, 0)
+        self.rnode = ListNode(0, 0)
+        self.lnode.next = self.rnode
+        self.rnode.prev = self.lnode
+        self.lnode.prev = None
+        self.rnode.next = None
         self.hashmap = {}
 
-        self.left, self.right = Node(0, 0), Node(0, 0)
-        self.left.next = self.right
-        self.right.prev = self.left
+    def insert(self, node: ListNode):
+        temp = self.rnode.prev
+        temp.next = node
+        self.rnode.prev = node
+        node.prev = temp
+        node.next = self.rnode
 
-    def remove(self, node):
-        prev = node.prev
-        nextn = node.next
-        prev.next = nextn
-        nextn.prev = prev
-
-    def insert(self, node):
-        prev = self.right.prev
-        nextn = self.right
-        prev.next = node
-        nextn.prev = node
-        node.prev = prev
-        node.next = nextn
+    def remove(self, node: ListNode):
+        ln = node.prev
+        rn = node.next
+        ln.next = rn
+        rn.prev = ln
 
     def get(self, key: int) -> int:
-        if key in self.hashmap:
-            self.remove(self.hashmap[key])
-            self.insert(self.hashmap[key])
-            return self.hashmap[key].val
-        else:
+        if key not in self.hashmap:
             return -1
+        self.remove(self.hashmap[key])
+        self.insert(self.hashmap[key])
+        return self.hashmap[key].val
 
     def put(self, key: int, value: int) -> None:
-        if key in self.hashmap:
-            self.remove(self.hashmap[key])
-            self.hashmap[key].val = value
+        if key not in self.hashmap:
+            node = ListNode(key, value)
+            self.hashmap[key] = node
+            self.insert(node)
         else:
-            self.hashmap[key] = Node(key, value)
-        self.insert(self.hashmap[key])
-        if len(self.hashmap) > self.cap:
-            left_node = self.left.next
-            self.remove(left_node)
-            del self.hashmap[left_node.key]
+            node = self.hashmap[key]
+            self.remove(node)
+            node.val = value
+            self.insert(node)
+            self.hashmap[key] = node
+        if len(self.hashmap) > self.capacity:
+            node = self.lnode.next
+            del self.hashmap[node.key]
+            self.remove(node)
+            
 
 
 # Your LRUCache object will be instantiated and called as such:
