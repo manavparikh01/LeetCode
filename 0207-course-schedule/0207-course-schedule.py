@@ -1,39 +1,29 @@
 class Solution:
     def canFinish(self, numCourses: int, prerequisites: list[list[int]]) -> bool:
-        if len(prerequisites) == 0:
-            return True
-        hashdict = {}
-        tset = set()
-        yset = set()
-        for listi in prerequisites:
-            if listi[0] == listi[1]:
-                return False
-            if listi[0] not in hashdict:
-                hashdict[listi[0]] = [listi[1]]
+        hashmap = {}
+        for pre in prerequisites:
+            if pre[0] not in hashmap:
+                hashmap[pre[0]] = [pre[1]]
             else:
-                hashdict[listi[0]].append(listi[1])
-
-        def dfs(key):
-            if key not in hashdict:
-                yset.add(key)
-                return True
-            if key in yset:
-                return True
-            if key in tset:
+                hashmap[pre[0]].append(pre[1])
+        visitnow = set()
+        gcourses = set()
+        def dfs(course):
+            nonlocal visitnow, gcourses
+            if course in visitnow:
                 return False
-            tset.add(key)
-            for val in hashdict[key]:
-                if dfs(val) == False:
+            if course in gcourses or course not in hashmap:
+                return True
+            visitnow.add(course)
+            for c in hashmap.get(course):
+                if dfs(c) == False:
                     return False
-                yset.add(val)
-            tset.remove(key)
-            yset.add(key)
+                gcourses.add(course)
+            visitnow.remove(course)
+            gcourses.add(course)
             return True
 
-        for key in hashdict:
+        for key in hashmap:
             if dfs(key) == False:
                 return False
-        
         return True
-
-        
