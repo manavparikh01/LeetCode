@@ -1,6 +1,15 @@
 class Solution:
     def findDuplicate(self, nums: list[int]) -> int:
-        numssorted = sorted(nums)
-        for i in range(0, len(numssorted) - 1):
-            if numssorted[i] == numssorted[i+1]:
-                return numssorted[i]
+        slow = 0
+        fast = 0
+        while True:
+            slow = nums[slow]
+            fast = nums[nums[fast]]
+            if slow == fast:
+                break
+        slow2 = 0
+        while True:
+            slow = nums[slow]
+            slow2 = nums[slow2]
+            if slow == slow2:
+                return slow
