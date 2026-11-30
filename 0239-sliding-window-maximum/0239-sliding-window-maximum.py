@@ -1,14 +1,17 @@
 class Solution:
-    def maxSlidingWindow(self, nums: List[int], k: int) -> List[int]:
+    def maxSlidingWindow(self, nums: list[int], k: int) -> list[int]:
         res = []
-        maxheap = []
-        for i in range(k):
-            heapq.heappush(maxheap, (-nums[i], i))
-        res.append(-maxheap[0][0])
-        if len(nums) > k:
-            for i in range(k, len(nums)):
-                heapq.heappush(maxheap, (-nums[i], i))
-                while maxheap[0][1] < i - k + 1:
-                    heapq.heappop(maxheap)
-                res.append(-maxheap[0][0])
+        q = deque()
+        l = r = 0
+        while r < len(nums):
+            while q and nums[q[-1]] < nums[r]:
+                q.pop()
+            q.append(r)
+            if l > q[0]:
+                q.popleft()
+            if r + 1 >= k:
+                res.append(nums[q[0]])
+                l += 1
+            r += 1
         return res
+            
