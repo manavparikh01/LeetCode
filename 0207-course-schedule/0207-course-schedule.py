@@ -18,7 +18,7 @@ class Solution:
             for c in hashmap.get(course):
                 if dfs(c) == False:
                     return False
-                gcourses.add(course)
+                gcourses.add(c)
             visitnow.remove(course)
             gcourses.add(course)
             return True
