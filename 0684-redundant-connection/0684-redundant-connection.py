@@ -1,24 +1,25 @@
 class Solution:
-    def findRedundantConnection(self, edges: List[List[int]]) -> List[int]:
-        num = len(edges)
-        parent = [i for i in range(num + 1)]
-        rank = [1] * (num + 1)
-
+    def findRedundantConnection(self, edges: list[list[int]]) -> list[int]:
+        N = len(edges)
+        par = [i for i in range(N + 1)]
+        rank = [1] * (N + 1)
+        
         def find(n):
-            if n != parent[n]:
-                parent[n] = find(parent[n])
-            return parent[n]
+            if n != par[n]:
+                par[n] = find(par[n])
+            return par[n]
 
         def union(n1, n2):
-            parent1, parent2 = find(n1), find(n2)
-            if parent1 == parent2:
+            p1 = find(n1)
+            p2 = find(n2)
+            if p1 == p2:
                 return False
-            if rank[parent1] > rank[parent2]:
-                parent[parent2] = parent1
-                rank[parent1] += rank[parent2]
+            if rank[p1] > rank[p2]:
+                par[p2] = p1
+                rank[p1] += rank[p2]
             else:
-                parent[parent1] = parent2
-                rank[parent2] += rank[parent1]
+                par[p1] = p2
+                rank[p2] += rank[p1]
             return True
 
         for n1, n2 in edges:
